@@ -1,298 +1,196 @@
-# Academic Scheduling System 📅🏫
+# Django Scheduling System
 
-[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](https://opensource.org/licenses/MIT)
-[![Django](https://img.shields.io/badge/Django-6.0.5-092E20?logo=django)](https://www.djangoproject.com/)
-[![Python](https://img.shields.io/badge/Python-3.14+-3776AB?logo=python)](https://www.python.org/)
+Professional classroom reservation system built with Django, featuring automatic conflict detection, real-time availability checks, and a clean MVT architecture.
 
-A robust, enterprise-ready classroom scheduling and timetable management application built with Python and Django. This system utilizes Django's **Model-View-Template (MVT)** architecture and features a transactional validation layer to solve the primary operational pain point of academic institutions: resource allocation and schedule conflicts.
+## Overview
 
----
+This system solves the problem of efficiently managing classroom reservations in an academic environment. Built using Django's Model-View-Template (MVT) architecture, it enforces data integrity through model-layer validation and provides an intuitive interface for managing rooms, courses, and reservations.
 
-## 🏛️ Business Value
+## Features
 
-Classroom and course scheduling is an NP-hard optimization problem. Manual coordination is prone to human error, resulting in:
-- **Double-booked classrooms** that disrupt lectures and waste academic hours.
-- **Underutilized capacity**, where small classes occupy large lecture halls.
-- **Resource scheduling overhead** for administrative staff.
+- **Room Management**: Add, edit, and delete classrooms with capacity and equipment information
+- **Course Management**: Organize courses with professor assignments
+- **Reservation System**: Book rooms with automatic conflict detection
+- **Real-time Availability API**: REST endpoint for checking room availability
+- **Planning View**: Weekly and daily timetable display
+- **Dashboard Analytics**: Real-time statistics on room usage
+- **Maintenance Status**: Mark rooms as unavailable for maintenance
 
-This system provides a digital single source of truth that completely automates classroom availability checks. By performing transactional conflict-detection at the database boundaries, the application guarantees **100% schedules security**—ensuring no room can ever be double-booked.
+## Technology Stack
 
----
+- **Backend**: Django 6.0.5
+- **Database**: SQLite (development, easily swappable for PostgreSQL/MySQL)
+- **Image Handling**: Pillow
+- **Architecture**: Model-View-Template (MVT)
 
-## 🚀 Key Features
+## System Architecture
 
-1. **Intelligent Overlap Prevention**: Transactional validation prevents booking conflicts in the same room on the same day during overlapping hours.
-2. **Dynamic Operations Dashboard**: Real-time stats counting active rooms, courses, reservations, and calculating overall room occupancy rates.
-3. **Interactive Timetable/Planning Grid**: A weekly calendar view supporting advanced search filters for classrooms, professors, and subjects.
-4. **Maintenance Mode Registry**: Allows administrators to mark classrooms as "Unavailable" (Non disponible), immediately restricting any new reservations.
-5. **Real-time Availability API**: Public API endpoint allowing frontends or third-party tools to verify room availability prior to form submission.
-6. **Fully Audited Django Admin Interface**: Customized panel for administrative operations with support for user profile pictures.
+The application follows Django's Model-View-Template pattern for clear separation of concerns:
 
----
+- **Models**: Represent database entities (Room, Course, Reservation) with built-in validation
+- **Views**: Handle request processing using both class-based views (for CRUD operations) and function-based views (for custom logic)
+- **Templates**: Render HTML responses with data from views
 
-## 📷 Screenshots
+## Database Design
 
-### 📊 Real-time Dashboard
-![Dashboard](docs/screenshots/dashboard.png)
+Core entities:
 
-### 📅 Timetable / Weekly Planning
-![Timetable Planning](docs/screenshots/planning.png)
+- **Salle (Room)**:
+  - `nom`: Room name
+  - `capacite`: Capacity
+  - `equipements`: Available equipment
+  - `etat`: Availability status (available / unavailable)
 
-### 🏫 Room Management (Salles)
-![Rooms List](docs/screenshots/salles.png)
+- **Cours (Course)**:
+  - `nom`: Course name
+  - `description`: Course description
+  - `professeur`: Professor name
 
-### 📝 Reservation Registry
-![Reservations List](docs/screenshots/reservations.png)
+- **Reservation**:
+  - `salle`: Foreign key to Salle
+  - `cours`: Foreign key to Cours (optional)
+  - `nom_cours`: Free-text course name
+  - `professeur`: Free-text professor name
+  - `date`: Reservation date
+  - `heure_debut`: Start time
+  - `heure_fin`: End time
 
----
+## UML Diagrams
 
-## 📐 Architecture & Request Lifecycle
+- [Class Diagram](docs/uml/class-diagram.mmd)
+- [Use Case - Rooms & Courses](docs/uml/use-case-rooms-courses.jpeg)
+- [Use Case - Reservations & Planning](docs/uml/use-case-reservations-planning.jpeg)
 
-The application adheres strictly to Django's **Model-View-Template (MVT)** architecture:
+## Technical Highlights
 
-```
-                  ┌──────────────────────────────────────────────┐
-                  │                 User Browser                 │
-                  └───────────────┬──────────────▲───────────────┘
-                                  │ HTTP         │ Rendered HTML
-                             Request   │         │ / JSON Response
-                                  ▼              │
-                  ┌──────────────────────────────┴───────────────┐
-                  │                URL Dispatcher                │
-                  │            (scheduling_app/urls.py)          │
-                  └───────────────┬──────────────────────────────┘
-                                  │ Route Matches
-                                  ▼
-                  ┌──────────────────────────────────────────────┐
-                  │                    Views                     │
-                  │             (core/views.py)                  │
-                  └───────────────┬──────────────▲───────────────┘
-                     Query ORM    │              │ Context Data
-                     (QuerySet)   ▼              │ (Python objects)
-                  ┌─────────────────┐     ┌──────┴───────────────┐
-                  │     Models      │     │      Templates       │
-                  │ (core/models.py)│     │     (templates/)     │
-                  └───────┬─────────┘     └──────────────────────┘
-                  Translate │ ORM SQL
-                            ▼
-                  ┌─────────────────┐
-                  │ SQLite Database │
-                  │  (db.sqlite3)   │
-                  └─────────────────┘
-```
+### Conflict Detection Logic
 
-### Request Lifecycle Example (`/reservations/`):
-1. **Request**: Browser requests `http://127.0.0.1:8000/reservations/`.
-2. **Routing**: The URL Dispatcher matches the path to `ReservationListView` in `core/urls.py`.
-3. **Controller**: `ReservationListView` (in `core/views.py`) queries the data model using `Reservation.objects.all()`.
-4. **Data Access (ORM)**: Django ORM translates the Python statement to SQL: `SELECT * FROM core_reservation;` and queries `db.sqlite3`.
-5. **Validation & Context**: Django returns a QuerySet of Python objects; the View forwards them to the template context.
-6. **Presentation**: The Django template engine parses `templates/reservations.html` and renders dynamic HTML, returning it as an HTTP response to the browser.
-
----
-
-## 📊 UML Class Diagram
-
-This conceptual class diagram represents the logical relationships and behaviors defined in the database design:
-
-```mermaid
-classDiagram
-    direction LR
-
-    class Salle {
-        +int id
-        +string nom
-        +int capacite
-        +string type
-        +ajouter()
-        +modifier()
-        +supprimer()
-        +afficher()
-    }
-
-    class Cours {
-        +int id
-        +string matiere
-        +string professeur
-        +string jour
-        +time heure_debut
-        +time heure_fin
-        +string groupe
-        +Salle salle
-        +ajouter()
-        +modifier()
-        +supprimer()
-        +afficher()
-        +filtrerParJour()
-        +filtrerParSalle()
-        +verifierConflitHoraire()
-    }
-
-    class Reservation {
-        +int id
-        +Cours cours
-        +Salle salle
-        +date date_reservation
-        +time heure_debut
-        +time heure_fin
-        +ajouter()
-        +supprimer()
-        +afficherReservationsSalle()
-        +verifierConflitHoraire()
-    }
-
-    Salle "1" -- "*" Cours : contient
-    Salle "1" -- "*" Reservation : possede
-    Cours "1" -- "0..1" Reservation : associe
+The Reservation model implements robust conflict detection using Django's `clean()` method:
+```python
+def clean(self):
+    # Check if room is available
+    if self.salle.etat == 'non_disponible':
+        raise ValidationError(...)
+    
+    # Validate time order
+    if self.heure_fin <= self.heure_debut:
+        raise ValidationError(...)
+    
+    # Check for overlapping reservations
+    conflicting_reservations = Reservation.objects.filter(
+        salle=self.salle,
+        date=self.date
+    )
+    
+    if self.pk:
+        conflicting_reservations = conflicting_reservations.exclude(pk=self.pk)
+    
+    has_conflict = conflicting_reservations.filter(
+        (models.Q(heure_debut__lt=self.heure_fin) & models.Q(heure_debut__gte=self.heure_debut)) |
+        (models.Q(heure_fin__gt=self.heure_debut) & models.Q(heure_fin__lte=self.heure_fin)) |
+        (models.Q(heure_debut__lte=self.heure_debut) & models.Q(heure_fin__gte=self.heure_fin))
+    ).exists()
+    
+    if has_conflict:
+        raise ValidationError(...)
 ```
 
-> **Note**: While the conceptual design links `Cours` directly to `Salle` and `Reservation` logically, the physical implementation in `core/models.py` uses direct ForeignKeys from the `Reservation` model to both `Salle` (Room) and `Cours` (Course) to allow dynamic room booking changes independent of course registries.
+### API Endpoints
 
----
+- **Check Availability**: `GET /check-availability/` with query parameters for room, date, and time
 
-## 🛠️ Technology Stack
+## Project Structure
 
-- **Backend**: Python 3.14+, Django 6.0.5 (MVT architecture)
-- **Database**: SQLite (Self-contained, local relational database)
-- **Frontend Styling**: HTML5, CSS3, with Responsive design and Bootstrap classes
-- **Validation**: Django Forms & Custom Model `clean()` method
-
----
-
-## ⚙️ Configuration & Environment Variables
-
-The project supports local environment variables to keep secrets secure.
-
-Template variables are listed in `.env.example`:
-```bash
-DJANGO_SECRET_KEY=replace-this-with-a-secure-random-value
-DJANGO_DEBUG=True
-DJANGO_ALLOWED_HOSTS=127.0.0.1,localhost
+```
+scheduling_app/
+├── core/                      # Main application
+│   ├── models.py             # Database models
+│   ├── views.py              # View logic
+│   ├── forms.py              # Form definitions
+│   ├── urls.py               # URL routing
+│   └── migrations/           # Database migrations
+├── docs/                     # Documentation and assets
+│   ├── screenshots/
+│   └── uml/
+├── templates/                # HTML templates
+├── static/                   # Static files (CSS, images)
+└── scheduling_app/           # Project settings
+    ├── settings.py
+    └── urls.py
 ```
 
-### Automatic `.env` Loader
-To avoid adding heavy third-party dependencies, a standard-library `.env` parser has been integrated into `manage.py`. When a `.env` file exists at the root directory, it is loaded automatically.
+## Installation Guide
 
----
-
-## 📦 Installation & Setup
-
-1. **Clone the Repository**:
+1. **Clone the repository**:
    ```bash
-   git clone https://github.com/ISMEG-ZAKARIA/Academic-Scheduling-System.git
-   cd Academic-Scheduling-System
+   git clone https://github.com/ISMEG-ZAKARIA/django-scheduling-system.git
+   cd django-scheduling-system
    ```
 
-2. **Create a Virtual Environment**:
+2. **Create and activate a virtual environment**:
    ```bash
    python -m venv venv
-   # On Windows:
-   venv\Scripts\activate
-   # On macOS/Linux:
-   source venv/bin/activate
+   venv\Scripts\activate  # Windows
+   source venv/bin/activate  # macOS/Linux
    ```
 
-3. **Install Dependencies**:
+3. **Install dependencies**:
    ```bash
    pip install -r requirements.txt
    ```
 
-4. **Setup Environment File**:
-   Copy `.env.example` to `.env` and configure your settings:
-   ```bash
-   cp .env.example .env
+4. **Set up environment variables** (copy `.env.example` to `.env` and update values):
+   ```
+   DJANGO_SECRET_KEY=your-secret-key
+   DJANGO_DEBUG=True
+   DJANGO_ALLOWED_HOSTS=127.0.0.1,localhost
    ```
 
-5. **Run Migrations**:
+5. **Apply migrations**:
    ```bash
    python manage.py migrate
    ```
 
-6. **Seed Initial Test Data** (Optional):
-   ```bash
-   python create_test_data.py
-   ```
-
-7. **Create a Superuser** (For Admin Panel):
+6. **Create a superuser** (for admin access):
    ```bash
    python manage.py createsuperuser
    ```
 
-8. **Start the Server**:
+7. **Run the development server**:
    ```bash
    python manage.py runserver
    ```
-   Open `http://127.0.0.1:8000/` in your browser. Access the admin dashboard at `http://127.0.0.1:8000/admin/`.
 
----
+## Configuration Guide
 
-## 🧪 Running Unit Tests
+All configuration is managed through environment variables defined in `.env` file.
 
-Verify the scheduling logic, validations, and edge cases:
-```bash
-python manage.py test
-```
+## Environment Variables
 
----
+- `DJANGO_SECRET_KEY`: Django secret key (required for production)
+- `DJANGO_DEBUG`: Debug mode (True/False)
+- `DJANGO_ALLOWED_HOSTS`: Comma-separated list of allowed hosts
 
-## 📂 Folder Structure
+## Future Improvements
 
-```
-Academic-Scheduling-System/
-├── Conception/                 # Architecture & Conception Docs
-│   └── requirements-specification.docx
-├── docs/                       # Project Documentation Assets
-│   ├── screenshots/            # App screenshots for README
-│   └── uml/                    # Conceptual UML diagrams
-├── core/                       # Core Django Application
-│   ├── migrations/             # Relational Database Migrations
-│   ├── models.py               # Data Models (M in MVT)
-│   ├── views.py                # Controller Logic (V in MVT)
-│   ├── forms.py                # Admin/User Form Validations
-│   ├── urls.py                 # Application Route Definitions
-│   └── tests.py                # Automated Unit Tests
-├── scheduling_app/             # Project Settings Folder
-│   ├── settings.py             # Global settings
-│   ├── urls.py                 # Root URL configuration
-│   ├── wsgi.py                 # WSGI Entry Point
-│   └── asgi.py                 # ASGI Entry Point
-├── static/                     # CSS / Javascript Static Assets
-├── templates/                  # HTML Templates (T in MVT)
-├── db.sqlite3                  # Local relational database
-├── manage.py                   # Django Management CLI
-├── requirements.txt            # System dependencies
-├── .gitignore                  # Git Ignore Pattern Config
-├── .env.example                # Shell environment templates
-├── LICENSE                     # MIT License
-└── README.md                   # Project Documentation
-```
+- User authentication and role-based access control
+- Email notifications for reservation confirmations
+- Advanced filtering and search capabilities
+- Integration with calendar systems
+- Docker containerization
+- PostgreSQL/MySQL database support for production
 
----
+## Lessons Learned
 
-## 💡 Technical Decisions
+- **Model-layer validation**: Best practice to enforce data integrity everywhere the model is used
+- **Class-based views**: Reduce code duplication for common CRUD operations
+- **QuerySet laziness**: Improves performance by deferring database queries until necessary
+- **Migrations**: Essential for safe schema versioning and team collaboration
 
-- **Model-Level Validation (`clean()`)**: Overlapping reservation checks are coded inside `Reservation.clean()`. By validating at the Model level rather than the Form layer, validation applies globally—whether reservations are created through the Admin interface, a standard User form, an API, or the Python shell.
-- **Standard Library Environment Loading**: A lightweight, standard-library `.env` parser is embedded in `manage.py`. This avoids adding external package dependencies (`python-dotenv`, `django-environ`) and maintains a minimal dependency chain.
-- **Relational Integrity**: Deletion of classrooms (`Salle`) cascade-deletes reservations via `on_delete=models.CASCADE` to maintain strict relational database integrity.
+## License
 
----
+MIT License
 
-## 🚀 Future Improvements
+## Author
 
-- **Interactive Visual Calendar**: Integrate FullCalendar.js for drag-and-drop booking.
-- **Advanced Optimization Algorithms**: Integrate an automated timetabling solver using genetic algorithms to generate optimal timetables based on classroom capacities and lecturer availability constraints.
-- **SSO Authentication**: Support OAuth2/SSO for university student and teacher credentials.
-
----
-
-## 📄 License
-
-Distributed under the MIT License. See [LICENSE](file:///c:/Users/Devill/Downloads/DJANGO%20PROJECT/LICENSE) for more details.
-
----
-
-## 👤 Author
-
-**Zakaria Ismeg**
-- GitHub: [@ISMEG-ZAKARIA](https://github.com/ISMEG-ZAKARIA)
-- LinkedIn: [Zakaria Ismeg](https://www.linkedin.com/in/zakaria-ismeg/)
+ISMEG-ZAKARIA
