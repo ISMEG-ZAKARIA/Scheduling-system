@@ -1,0 +1,60 @@
+{% extends 'base.html' %}
+
+{% block title %}Cours - SchedulePro{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <i class="bi bi-book"></i>
+    <h1>Cours</h1>
+</div>
+
+<div class="search-filter-section">
+    <div class="search-filter-row">
+        <input type="text" class="search-input" placeholder="Rechercher par cours...">
+        <select class="filter-select">
+            <option>Filtrer par jour</option>
+            <option>Lundi</option>
+            <option>Mardi</option>
+            <option>Mercredi</option>
+            <option>Jeudi</option>
+            <option>Vendredi</option>
+        </select>
+    </div>
+</div>
+
+<div class="table-wrapper">
+    <div class="table-wrapper-header">
+        <h4>Liste des cours</h4>
+        <a href="{% url 'cours_ajouter' %}" class="btn btn-primary">Ajouter</a>
+    </div>
+    <div class="table-responsive">
+        <table class="table table-hover cours-table">
+            <thead>
+                <tr>
+                    <th>Nom</th>
+                    <th>Professeur</th>
+                    <th>Description</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for cour in cours %}
+                <tr>
+                    <td style="font-weight: 700;">{{ cour.nom }}</td>
+                    <td>{{ cour.professeur }}</td>
+                    <td>{{ cour.description|default:"—" }}</td>
+                    <td class="text-end">
+                        <a href="{% url 'cours_modifier' cour.pk %}" class="btn-icon btn-icon-edit"><i class="bi bi-pencil"></i></a>
+                        <a href="{% url 'cours_supprimer' cour.pk %}" class="btn-icon btn-icon-delete ms-2"><i class="bi bi-trash"></i></a>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="4" class="text-center py-8" style="color: var(--text-muted);">Aucun cours</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

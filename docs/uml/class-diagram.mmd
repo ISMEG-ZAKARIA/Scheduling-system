@@ -1,0 +1,48 @@
+classDiagram
+    direction LR
+
+    class Salle {
+        +int id
+        +string nom
+        +int capacite
+        +string type
+        +ajouter()
+        +modifier()
+        +supprimer()
+        +afficher()
+    }
+
+    class Cours {
+        +int id
+        +string matiere
+        +string professeur
+        +string jour
+        +time heure_debut
+        +time heure_fin
+        +string groupe
+        +Salle salle
+        +ajouter()
+        +modifier()
+        +supprimer()
+        +afficher()
+        +filtrerParJour()
+        +filtrerParSalle()
+        +verifierConflitHoraire()
+    }
+
+    class Reservation {
+        +int id
+        +Cours cours
+        +Salle salle
+        +date date_reservation
+        +time heure_debut
+        +time heure_fin
+        +ajouter()
+        +supprimer()
+        +afficherReservationsSalle()
+        +verifierConflitHoraire()
+    }
+
+    Salle "1" -- "*" Cours : contient
+    Salle "1" -- "*" Reservation : possede
+    Cours "1" -- "0..1" Reservation : associe

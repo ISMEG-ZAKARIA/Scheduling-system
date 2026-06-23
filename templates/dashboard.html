@@ -1,0 +1,80 @@
+{% extends 'base.html' %}
+
+{% block title %}Dashboard - SchedulePro{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <i class="bi bi-grid-3x3-gap"></i>
+    <h1>Dashboard</h1>
+</div>
+
+<div class="row mb-6">
+    <div class="col-md-3 mb-4">
+        <div class="stat-card">
+            <div class="number">{{ total_salles }}</div>
+            <div class="label">Salles</div>
+        </div>
+    </div>
+    <div class="col-md-3 mb-4">
+        <div class="stat-card">
+            <div class="number">{{ total_cours }}</div>
+            <div class="label">Cours</div>
+        </div>
+    </div>
+    <div class="col-md-3 mb-4">
+        <div class="stat-card">
+            <div class="number">{{ total_reservations }}</div>
+            <div class="label">Réservations</div>
+        </div>
+    </div>
+    <div class="col-md-3 mb-4">
+        <div class="stat-card">
+            <div class="number">—</div>
+            <div class="label">Occupation</div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-6 mb-4">
+        <div class="card">
+            <div class="card-header">
+                <h4>Dernières Réservations</h4>
+            </div>
+            <div class="card-body">
+                <div class="timetable-item">
+                    <div class="timetable-item-content">
+                        <div class="timetable-item-info">
+                            <div class="timetable-item-title">Mathématiques</div>
+                            <div class="timetable-item-subtitle">Salle A101</div>
+                        </div>
+                        <div class="timetable-item-time">09:00 — 11:00</div>
+                    </div>
+                </div>
+                <div class="timetable-item">
+                    <div class="timetable-item-content">
+                        <div class="timetable-item-info">
+                            <div class="timetable-item-title">Physique</div>
+                            <div class="timetable-item-subtitle">Salle B202</div>
+                        </div>
+                        <div class="timetable-item-time">11:00 — 13:00</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6 mb-4">
+        <div class="card">
+            <div class="card-header">
+                <h4>À propos</h4>
+            </div>
+            <div class="card-body">
+                <div class="about-text">
+                    <p>Gérez vos salles, cours et réservations depuis une interface unique.</p>
+                    <p>Utilisez la navigation à gauche pour accéder aux différentes sections.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

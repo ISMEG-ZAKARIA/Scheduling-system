@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}SchedulePro{% endblock %}</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+    <div class="wrapper">
+        <nav id="sidebar">
+            <div class="sidebar-header">
+                <h3>SchedulePro</h3>
+                <div id="sidebarToggle">
+                    <i class="bi bi-chevron-left"></i>
+                </div>
+            </div>
+            
+            <!-- Exclusive Admin Section -->
+            <div class="sidebar-admin-section">
+                <div class="sidebar-admin-item">
+                    <div class="sidebar-admin-avatar">
+                        {% if user.is_authenticated and user.profile.profile_picture %}
+                            <img src="{{ user.profile.profile_picture.url }}" alt="Profile" class="profile-pic">
+                        {% else %}
+                            <i class="bi bi-person-circle"></i>
+                        {% endif %}
+                    </div>
+                    <div class="sidebar-admin-info">
+                        <div class="sidebar-admin-name">{{ user.username|default:"Admin" }}</div>
+                        <div class="sidebar-admin-role">Premium Access</div>
+                    </div>
+                </div>
+            </div>
+            
+            <ul class="list-unstyled components">
+                <li class="{% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}">
+                    <a href="{% url 'dashboard' %}"><i class="bi bi-grid-3x3-gap"></i> <span class="sidebar-text">Dashboard</span></a>
+                </li>
+                <li class="{% if request.resolver_match.url_name == 'salles' %}active{% endif %}">
+                    <a href="{% url 'salles' %}"><i class="bi bi-building"></i> <span class="sidebar-text">Salles</span></a>
+                </li>
+                <li class="{% if request.resolver_match.url_name == 'cours' %}active{% endif %}">
+                    <a href="{% url 'cours' %}"><i class="bi bi-book"></i> <span class="sidebar-text">Cours</span></a>
+                </li>
+                <li class="{% if request.resolver_match.url_name == 'reservations' %}active{% endif %}">
+                    <a href="{% url 'reservations' %}"><i class="bi bi-calendar-check"></i> <span class="sidebar-text">Réservations</span></a>
+                </li>
+                <li class="{% if request.resolver_match.url_name == 'planning' %}active{% endif %}">
+                    <a href="{% url 'planning' %}"><i class="bi bi-calendar3"></i> <span class="sidebar-text">Planning</span></a>
+                </li>
+            </ul>
+        </nav>
+        <div id="content">
+            <nav class="navbar navbar-expand-lg">
+                <div class="container-fluid d-flex justify-content-center">
+                </div>
+            </nav>
+            <div class="container-fluid">
+                {% block content %}{% endblock %}
+            </div>
+        </div>
+    </div>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        document.getElementById('sidebarToggle').addEventListener('click', function() {
+            document.getElementById('sidebar').classList.toggle('collapsed');
+        });
+    </script>
+</body>
+</html>

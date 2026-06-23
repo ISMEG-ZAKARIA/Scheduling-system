@@ -1,0 +1,80 @@
+{% extends 'base.html' %}
+
+{% block title %}Réservations - SchedulePro{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <i class="bi bi-calendar-check"></i>
+    <h1>Réservations</h1>
+</div>
+
+<div class="search-filter-section">
+    <div class="search-filter-row">
+        <input type="text" class="search-input" placeholder="Rechercher par salle...">
+        <select class="filter-select">
+            <option>Filtrer par jour</option>
+            <option>Lundi</option>
+            <option>Mardi</option>
+            <option>Mercredi</option>
+            <option>Jeudi</option>
+            <option>Vendredi</option>
+        </select>
+    </div>
+</div>
+
+<div class="table-wrapper">
+    <div class="table-wrapper-header">
+        <h4>Liste des réservations</h4>
+        <a href="{% url 'reservation_ajouter' %}" class="btn btn-primary">Ajouter</a>
+    </div>
+    <div class="table-responsive">
+        <table class="table table-hover reservations-table">
+            <thead>
+                <tr>
+                    <th>Cours</th>
+                    <th>Professeur</th>
+                    <th>Salle</th>
+                    <th>Date</th>
+                    <th>Heure</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for reservation in reservations %}
+                <tr>
+                    <td style="font-weight: 700;">
+                        {% if reservation.nom_cours %}
+                            {{ reservation.nom_cours }}
+                        {% elif reservation.cours %}
+                            {{ reservation.cours.nom }}
+                        {% else %}
+                            Cours inconnu
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if reservation.professeur %}
+                            {{ reservation.professeur }}
+                        {% elif reservation.cours %}
+                            {{ reservation.cours.professeur }}
+                        {% else %}
+                            Professeur inconnu
+                        {% endif %}
+                    </td>
+                    <td>{{ reservation.salle.nom }}</td>
+                    <td>{{ reservation.date|date:"d/m/Y" }}</td>
+                    <td>{{ reservation.heure_debut|time:"H:i" }} — {{ reservation.heure_fin|time:"H:i" }}</td>
+                    <td class="text-end">
+                        <a href="{% url 'reservation_modifier' reservation.pk %}" class="btn-icon btn-icon-edit"><i class="bi bi-pencil"></i></a>
+                        <a href="{% url 'reservation_supprimer' reservation.pk %}" class="btn-icon btn-icon-delete ms-2"><i class="bi bi-trash"></i></a>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="5" class="text-center py-8" style="color: var(--text-muted);">Aucune réservation</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

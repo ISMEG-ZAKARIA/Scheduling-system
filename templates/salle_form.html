@@ -1,0 +1,28 @@
+{% extends 'base.html' %}
+
+{% block title %}{% if object %}Modifier la salle{% else %}Ajouter une salle{% endif %} - SchedulePro{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <i class="bi bi-house-door"></i>
+    <h1>{% if object %}Modifier la salle{% else %}Ajouter une salle{% endif %}</h1>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <h4>Informations de la salle</h4>
+    </div>
+    <div class="card-body">
+        <form method="post">
+            {% csrf_token %}
+            {{ form.as_p }}
+            <div class="d-flex gap-3 mt-4">
+                <button type="submit" class="btn btn-primary">
+                    {% if object %}Modifier{% else %}Ajouter{% endif %}
+                </button>
+                <a href="{% url 'salles' %}" class="btn btn-secondary">Annuler</a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

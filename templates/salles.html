@@ -1,0 +1,68 @@
+{% extends 'base.html' %}
+
+{% block title %}Salles - SchedulePro{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <i class="bi bi-building"></i>
+    <h1>Salles</h1>
+</div>
+
+<div class="search-filter-section">
+    <div class="search-filter-row">
+        <input type="text" class="search-input" placeholder="Rechercher par salle...">
+        <select class="filter-select">
+            <option>Filtrer par jour</option>
+            <option>Lundi</option>
+            <option>Mardi</option>
+            <option>Mercredi</option>
+            <option>Jeudi</option>
+            <option>Vendredi</option>
+        </select>
+    </div>
+</div>
+
+<div class="table-wrapper">
+    <div class="table-wrapper-header">
+        <h4>Liste des salles</h4>
+        <a href="{% url 'salle_ajouter' %}" class="btn btn-primary">Ajouter</a>
+    </div>
+    <div class="table-responsive">
+        <table class="table table-hover salles-table">
+            <thead>
+                <tr>
+                    <th>Nom</th>
+                    <th>Capacité</th>
+                    <th>Équipements</th>
+                    <th>État</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for salle in salles %}
+                <tr>
+                    <td style="font-weight: 700;">{{ salle.nom }}</td>
+                    <td>{{ salle.capacite }}</td>
+                    <td>{{ salle.equipements|default:"—" }}</td>
+                    <td>
+                        {% if salle.etat == 'disponible' %}
+                            <span style="color: var(--gold-accent); font-weight: 700;">Disponible</span>
+                        {% else %}
+                            <span style="color: #ff6b6b; font-weight: 700;">Non disponible</span>
+                        {% endif %}
+                    </td>
+                    <td class="text-end">
+                        <a href="{% url 'salle_modifier' salle.pk %}" class="btn-icon btn-icon-edit"><i class="bi bi-pencil"></i></a>
+                        <a href="{% url 'salle_supprimer' salle.pk %}" class="btn-icon btn-icon-delete ms-2"><i class="bi bi-trash"></i></a>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="5" class="text-center py-8" style="color: var(--text-muted);">Aucune salle</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

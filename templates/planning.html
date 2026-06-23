@@ -1,0 +1,256 @@
+{% extends 'base.html' %}
+
+{% block title %}Planning - SchedulePro{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <i class="bi bi-calendar3"></i>
+    <h1>Planning</h1>
+</div>
+
+{# Premium View Toggle #}
+<div class="view-toggle" id="viewToggle">
+    <button class="view-toggle-btn active" data-view="weekly">Hebdomadaire</button>
+    <button class="view-toggle-btn" data-view="daily">Journalier</button>
+</div>
+
+{# Week Navigation & Date Filter #}
+<div class="search-filter-section" style="margin-bottom: 20px;">
+    <div class="search-filter-row" style="justify-content: center;">
+        <div class="filter-item" style="flex: 0 0 auto; min-width: 250px;">
+            <label for="weekDatePicker" style="font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.14em; color: var(--text-muted); margin-bottom: 8px;">Semaine du</label>
+            <input type="date" id="weekDatePicker" class="form-control" value="{{ selected_date|date:'Y-m-d' }}" style="background: #050505; border: 1px solid rgba(212, 175, 55, 0.35); color: var(--gold-accent); border-radius: 10px; padding: 12px 16px; font-size: 14px; font-weight: 500; box-shadow: 0 0 20px rgba(212, 175, 55, 0.08);">
+        </div>
+        <div style="display: flex; align-items: center; gap: 10px; margin-top: 30px;">
+            <span style="color: var(--text-secondary); font-size: 14px; font-weight: 600;">
+                {{ week_start|date:"d/m/Y" }} → {{ week_end|date:"d/m/Y" }}
+            </span>
+        </div>
+    </div>
+</div>
+
+{# Premium Filter & Search Section #}
+<div class="filter-section">
+    <div class="filter-grid">
+        <div class="filter-item">
+            <label for="filterSalle">Salle</label>
+            <select id="filterSalle" class="form-control filter-select">
+                <option value="">Toutes les salles</option>
+                {% for salle in salles %}
+                <option value="{{ salle.nom }}">{{ salle.nom }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        
+        <div class="filter-item">
+            <label for="filterProfesseur">Professeur</label>
+            <select id="filterProfesseur" class="form-control filter-select">
+                <option value="">Tous les professeurs</option>
+                {% for prof in professeurs %}
+                <option value="{{ prof }}">{{ prof }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        
+        <div class="filter-item">
+            <label for="filterCours">Cours</label>
+            <select id="filterCours" class="form-control filter-select">
+                <option value="">Tous les cours</option>
+                {% for cours in cours %}
+                <option value="{{ cours.nom }}">{{ cours.nom }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        
+        <div class="filter-item">
+            <label for="globalSearch">Recherche globale</label>
+            <input type="text" id="globalSearch" class="form-control" placeholder="Rechercher...">
+        </div>
+    </div>
+</div>
+
+{# Weekly Timetable View (7 Days) #}
+<div id="weeklyView" class="timetable-view active">
+    <div class="card">
+        <div class="card-header">
+            <h4>Emploi du temps hebdomadaire</h4>
+        </div>
+        <div class="card-body p-0">
+            <div class="weekly-grid-container">
+                <div class="weekly-grid">
+                    {% for day_num, day_name in jours %}
+                    <div class="day-column" data-day="{{ day_num }}">
+                        <div class="day-header">
+                            <h5 class="mb-0">{{ day_name }}</h5>
+                        </div>
+                        <div class="day-content">
+                            {% for reservation in reservations %}
+                            {% if reservation.date|date:'w' == day_num %}
+                            <div class="timetable-slot" 
+                                 data-salle="{{ reservation.salle.nom }}"
+                                 data-cours="{% if reservation.nom_cours %}{{ reservation.nom_cours }}{% elif reservation.cours %}{{ reservation.cours.nom }}{% else %}Cours inconnu{% endif %}"
+                                 data-professeur="{% if reservation.professeur %}{{ reservation.professeur }}{% elif reservation.cours %}{{ reservation.cours.professeur }}{% else %}Professeur inconnu{% endif %}"
+                                 data-search="{% if reservation.nom_cours %}{{ reservation.nom_cours }}{% elif reservation.cours %}{{ reservation.cours.nom }}{% else %}Cours inconnu{% endif %} {{ reservation.salle.nom }} {% if reservation.professeur %}{{ reservation.professeur }}{% elif reservation.cours %}{{ reservation.cours.professeur }}{% else %}Professeur inconnu{% endif %}">
+                                <div class="timetable-slot-title">
+                                    {% if reservation.nom_cours %}
+                                        {{ reservation.nom_cours }}
+                                    {% elif reservation.cours %}
+                                        {{ reservation.cours.nom }}
+                                    {% else %}
+                                        Cours inconnu
+                                    {% endif %}
+                                </div>
+                                <div class="timetable-slot-details">
+                                    <i class="bi bi-house-door me-1"></i>{{ reservation.salle.nom }}
+                                </div>
+                                <div class="timetable-slot-details">
+                                    <i class="bi bi-person me-1"></i>
+                                    {% if reservation.professeur %}
+                                        {{ reservation.professeur }}
+                                    {% elif reservation.cours %}
+                                        {{ reservation.cours.professeur }}
+                                    {% else %}
+                                        Professeur inconnu
+                                    {% endif %}
+                                </div>
+                                <div class="timetable-slot-time">
+                                    {{ reservation.heure_debut|time:"H:i" }} — {{ reservation.heure_fin|time:"H:i" }}
+                                </div>
+                            </div>
+                            {% endif %}
+                            {% empty %}
+                            <p class="text-muted small text-center">Aucune réservation</p>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{# Daily Timetable View #}
+<div id="dailyView" class="timetable-view">
+    <div class="card">
+        <div class="card-header">
+            <h4>Emploi du temps journalier</h4>
+        </div>
+        <div class="card-body">
+            {% if reservations %}
+            {% for reservation in reservations %}
+            <div class="timetable-item" 
+                 data-salle="{{ reservation.salle.nom }}"
+                 data-professeur="{% if reservation.professeur %}{{ reservation.professeur }}{% elif reservation.cours %}{{ reservation.cours.professeur }}{% else %}Professeur inconnu{% endif %}"
+                 data-cours="{% if reservation.nom_cours %}{{ reservation.nom_cours }}{% elif reservation.cours %}{{ reservation.cours.nom }}{% else %}Cours inconnu{% endif %}"
+                 data-search="{% if reservation.nom_cours %}{{ reservation.nom_cours }}{% elif reservation.cours %}{{ reservation.cours.nom }}{% else %}Cours inconnu{% endif %} {{ reservation.salle.nom }} {% if reservation.professeur %}{{ reservation.professeur }}{% elif reservation.cours %}{{ reservation.cours.professeur }}{% else %}Professeur inconnu{% endif %}">
+                <div class="timetable-item-content">
+                    <div class="timetable-item-info">
+                        <div class="timetable-item-title">
+                            {% if reservation.nom_cours %}
+                                {{ reservation.nom_cours }}
+                            {% elif reservation.cours %}
+                                {{ reservation.cours.nom }}
+                            {% else %}
+                                Cours inconnu
+                            {% endif %}
+                        </div>
+                        <div class="timetable-item-subtitle">
+                            {{ reservation.salle.nom }} • 
+                            {% if reservation.professeur %}
+                                {{ reservation.professeur }}
+                            {% elif reservation.cours %}
+                                {{ reservation.cours.professeur }}
+                            {% else %}
+                                Professeur inconnu
+                            {% endif %}
+                        </div>
+                    </div>
+                    <div class="timetable-item-time">
+                        <div class="fw-bold">{{ reservation.date|date:"d/m/Y" }}</div>
+                        <div class="small">{{ reservation.heure_debut|time:"H:i" }} — {{ reservation.heure_fin|time:"H:i" }}</div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+            {% else %}
+            <p class="text-center py-8" style="color: var(--text-muted);">Aucune réservation</p>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+{# Premium JavaScript for View Toggle & Filtering #}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Week Date Picker
+    const weekDatePicker = document.getElementById('weekDatePicker');
+    weekDatePicker.addEventListener('change', function() {
+        const selectedDate = weekDatePicker.value;
+        window.location.href = `/planning/?date=${selectedDate}`;
+    });
+    
+    // View Toggle
+    const viewToggle = document.getElementById('viewToggle');
+    const weeklyView = document.getElementById('weeklyView');
+    const dailyView = document.getElementById('dailyView');
+    const toggleBtns = viewToggle.querySelectorAll('.view-toggle-btn');
+    
+    toggleBtns.forEach(btn => {
+        btn.addEventListener('click', function() {
+            toggleBtns.forEach(b => b.classList.remove('active'));
+            this.classList.add('active');
+            const view = this.getAttribute('data-view');
+            weeklyView.classList.remove('active');
+            dailyView.classList.remove('active');
+            if (view === 'weekly') {
+                weeklyView.classList.add('active');
+            } else {
+                dailyView.classList.add('active');
+            }
+        });
+    });
+    
+    // Filter & Search
+    const filterSalle = document.getElementById('filterSalle');
+    const filterProfesseur = document.getElementById('filterProfesseur');
+    const filterCours = document.getElementById('filterCours');
+    const globalSearch = document.getElementById('globalSearch');
+    
+    function applyFilters() {
+        const salleVal = filterSalle.value.toLowerCase();
+        const profVal = filterProfesseur.value.toLowerCase();
+        const coursVal = filterCours.value.toLowerCase();
+        const searchVal = globalSearch.value.toLowerCase();
+        
+        const weeklySlots = document.querySelectorAll('#weeklyView .timetable-slot');
+        const dailyItems = document.querySelectorAll('#dailyView .timetable-item');
+        
+        // Filter weekly slots
+        weeklySlots.forEach(slot => {
+            const matches = 
+                (!salleVal || slot.dataset.salle.toLowerCase().includes(salleVal)) &&
+                (!profVal || slot.dataset.professeur.toLowerCase().includes(profVal)) &&
+                (!coursVal || slot.dataset.cours.toLowerCase().includes(coursVal)) &&
+                (!searchVal || slot.dataset.search.toLowerCase().includes(searchVal));
+            slot.style.display = matches ? 'block' : 'none';
+        });
+        
+        // Filter daily items
+        dailyItems.forEach(item => {
+            const matches = 
+                (!salleVal || item.dataset.salle.toLowerCase().includes(salleVal)) &&
+                (!profVal || item.dataset.professeur.toLowerCase().includes(profVal)) &&
+                (!coursVal || item.dataset.cours.toLowerCase().includes(coursVal)) &&
+                (!searchVal || item.dataset.search.toLowerCase().includes(searchVal));
+            item.style.display = matches ? 'block' : 'none';
+        });
+    }
+    
+    filterSalle.addEventListener('change', applyFilters);
+    filterProfesseur.addEventListener('change', applyFilters);
+    filterCours.addEventListener('change', applyFilters);
+    globalSearch.addEventListener('input', applyFilters);
+});
+</script>
+{% endblock %}
